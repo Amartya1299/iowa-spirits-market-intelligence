@@ -70,6 +70,8 @@ flowchart LR
 ```text
 .
 |-- .github/workflows/python-syntax.yml
+|-- dashboard/
+|   `-- Iowa_Wholesale_Retailer_Intelligence.pbix
 |-- docs/POWER_BI.md
 |-- results/
 |   |-- README.md
@@ -91,10 +93,12 @@ flowchart LR
 `-- requirements.txt
 ```
 
-Large raw files, generated Parquet data, Spark checkpoints, and Power BI
-workbooks are intentionally excluded from version control. Compact verified
-tables are committed under `results/` so reviewers can inspect the evidence
-without downloading the source dataset.
+Large raw files, generated Parquet data, and Spark checkpoints are
+intentionally excluded from version control. Compact verified tables are
+committed under `results/` so reviewers can inspect the evidence without
+downloading the source dataset. The reviewed four-page Power BI workbook is
+included under `dashboard/` because the portfolio artifact is small enough to
+download directly.
 
 ## Run on Databricks
 
@@ -143,6 +147,9 @@ of 30 stores. A fixed random seed makes training reproducible.
 The four-page report covers executive KPIs, market trends and geography,
 category/vendor/store performance, and retailer segmentation. The report design
 and metric mapping are documented in [`docs/POWER_BI.md`](docs/POWER_BI.md).
+
+[Download the Power BI workbook](dashboard/Iowa_Wholesale_Retailer_Intelligence.pbix)
+and open it with Power BI Desktop to explore the interactive report.
 
 ## Data source and interpretation
 
