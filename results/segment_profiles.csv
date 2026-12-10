@@ -1,0 +1,3 @@
+cluster_id,store_count,median_recency_days,median_transactions_per_month,median_total_revenue,median_order_value,median_total_bottles,median_category_count,median_vendor_count,revenue_rank,segment,store_share
+0,1090,2,119.58333333333333,508706.11,136.09,40108.0,42,49,1,S1 - Revenue rank 1 of 2,0.4454434000817327
+1,1357,12,34.388888888888886,96954.84,126.05,9331.0,28,23,2,S2 - Revenue rank 2 of 2,0.5545565999182672
