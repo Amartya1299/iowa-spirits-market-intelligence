@@ -16,6 +16,7 @@ metastore_db/
 derby.log
 
 *.pbix
+!dashboard/*.pbix
 *.zip
 .DS_Store
 Thumbs.db
