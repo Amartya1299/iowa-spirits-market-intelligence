@@ -1,145 +1,162 @@
-# 🥃 Scalable Market Intelligence and Consumer Segmentation in Iowa Spirit Distribution
+# Iowa Wholesale Retailer Intelligence
 
-A scalable Big Data pipeline for analyzing Iowa liquor sales patterns, built on a Docker-containerized Hadoop cluster. The project combines distributed data ingestion, PySpark ETL, Spark SQL analytics, MLlib-based customer segmentation, and interactive Power BI dashboards.
+[![Python syntax](https://github.com/Amartya1299/iowa-spirits-market-intelligence/actions/workflows/python-syntax.yml/badge.svg)](https://github.com/Amartya1299/iowa-spirits-market-intelligence/actions/workflows/python-syntax.yml)
 
----
+An end-to-end PySpark and Power BI project that converts Iowa's public liquor
+purchase records into reproducible wholesale market intelligence and
+retailer-level segments. The pipeline is designed for Databricks Volumes or
+conventional Spark/HDFS and keeps business claims separate from model
+validation.
 
-## 📌 Project Overview
+## Verified project results
 
-This end-to-end pipeline processes large-scale Iowa Liquor Sales data to uncover actionable market intelligence — identifying top-performing products, high-revenue counties, seasonal trends, and distinct consumer segments using unsupervised machine learning.
+The committed summary outputs cover **2023-01-02 through 2025-12-31**.
 
----
+| Metric | Verified result |
+|---|---:|
+| Valid purchase records | 7,712,070 |
+| Wholesale revenue | $1.319B |
+| Bottles purchased | 93.19M |
+| Stores represented in market reporting | 2,462 |
+| Retailers eligible for segmentation | 2,447 |
+| Selected clusters | 2 |
+| Silhouette score | 0.4840 |
 
-## 🏗️ Architecture
+The 15-store difference is intentional: segmentation requires at least 12 valid
+transactions per store, while market reporting retains every valid store.
 
-```
-Raw CSV Data
-    │
-    ▼
-HDFS Ingestion (Hadoop Distributed File System)
-    │
-    ▼
-PySpark ETL (Data Cleaning & Transformation)
-    │
-    ▼
-Spark SQL (8 Analytical Queries)
-    │
-    ▼
-MLlib K-Means Clustering
-    │
-    ▼
-Parquet Output → Power BI Dashboard 
-```
+### Retailer profiles
 
----
+| Segment | Stores | Median revenue | Median transactions/month | Median categories | Median vendors |
+|---|---:|---:|---:|---:|---:|
+| High-value, diversified retailers | 1,090 | $508.7K | 119.6 | 42 | 49 |
+| Core retailers | 1,357 | $97.0K | 34.4 | 28 | 23 |
 
-## 🔧 Tech Stack
+The labels describe purchasing behavior in the wholesale data. They do not
+claim to represent end consumers.
 
-| Layer | Technology |
-|---|---|
-| Distributed Storage | HDFS (Hadoop 3.x) |
-| Processing Engine | Apache Spark / PySpark |
-| Analytics | Spark SQL |
-| Machine Learning | MLlib (K-Means Clustering) |
-| Serialization | Apache Parquet |
-| Visualization | Microsoft Power BI |
-| Infrastructure | Docker, Ubuntu (VirtualBox) |
-| Language | Python 3 |
+## Architecture
 
----
-
-## 📂 Project Structure
-
-```
-iowa-spirits-market-intelligence/
-│
-├── final_parquet_convert.py     # Converts processed data to Parquet format
-├── spark_sql.py                 # 8 Spark SQL analytical queries
-├── kmeans_final.py              # K-Means clustering pipeline (k=2)
-├── kmeans_categories.py         # Cluster label assignment and interpretation
-├── evaluate_model.py            # Model evaluation and metrics
-├── BI Visuals.pdf               # Power BI dashboard export
-└── README.md
+```mermaid
+flowchart LR
+    A[Raw Iowa purchase CSVs] --> B[PySpark validation and ETL]
+    B --> C[Silver Parquet transactions]
+    C --> D[Spark SQL market tables]
+    C --> E[Store-level feature engineering]
+    E --> F[K-Means candidates k=2..8]
+    F --> G[Candidate stability comparison]
+    G --> H[Selected retailer segments]
+    D --> I[Power BI-ready CSV tables]
+    H --> I
+    I --> J[Four-page Power BI report]
 ```
 
----
+## What the pipeline does
 
-## 📊 Key Analyses
+| Stage | Module | Output |
+|---|---|---|
+| Validate and clean | `src/etl.py` | Typed, deduplicated Parquet transactions |
+| Analyze the market | `src/spark_sql_analytics.py` | Revenue, volume, trend, geography, category, vendor, and store tables |
+| Engineer features | `src/build_store_features.py` | One analytical record per eligible retailer |
+| Select cluster count | `src/select_k.py` | Metrics for candidates from k=2 through k=8 |
+| Compare candidates | `src/compare_candidates.py` | Stability and separation evidence |
+| Train final model | `src/train_segments.py` | Segment assignments and profiles |
+| Validate outputs | `src/validate_pipeline.py` | Pipeline quality checks |
 
-### Spark SQL Queries
-- Top-selling products and categories by volume and revenue
-- County-level and city-level sales distribution
-- Seasonal and monthly sales trends
-- Vendor performance analysis
-- Store-level sales rankings
+`run_all.py` executes these stages in dependency order.
 
-### K-Means Clustering (k=2)
-Consumer segments identified based on purchase frequency, volume, and product category preferences:
+## Repository structure
 
-| Cluster | Profile |
-|---|---|
-| 0 | Premium buyers |
-| 1 | Mid Range purchasers |
-| 2 | Budget-conscious buyers |
+```text
+.
+|-- .github/workflows/python-syntax.yml
+|-- docs/POWER_BI.md
+|-- results/
+|   |-- README.md
+|   |-- market_summary.csv
+|   |-- monthly_sales.csv
+|   |-- segment_profiles.csv
+|   |-- model_summary.json
+|   `-- top_*.csv
+|-- src/
+|   |-- etl.py
+|   |-- spark_sql_analytics.py
+|   |-- build_store_features.py
+|   |-- select_k.py
+|   |-- compare_candidates.py
+|   |-- train_segments.py
+|   `-- validate_pipeline.py
+|-- Run_Databricks.py
+|-- run_all.py
+`-- requirements.txt
+```
 
----
+Large raw files, generated Parquet data, Spark checkpoints, and Power BI
+workbooks are intentionally excluded from version control. Compact verified
+tables are committed under `results/` so reviewers can inspect the evidence
+without downloading the source dataset.
 
-## 📈 Power BI Dashboard
+## Run on Databricks
 
-The 5-page interactive dashboard covers:
-1. Sales Overview & KPIs
-2. Geographic Distribution (County/City)
-3. Product & Category Performance
-4. Vendor & Store Analysis
-5. Consumer Segment Profiles
+1. Import this repository as a Databricks Git folder.
+2. Create a Unity Catalog Volume and upload the Iowa CSV files.
+3. Open `Run_Databricks.py` as a notebook.
+4. Set the `input_path` and `output_root` widgets to your Volume paths.
+5. Select **Run all**.
 
-📄 Dashboard export: [`BI Visuals.pdf`](./BI%20Visuals.pdf)
-> Full `.pbix` file available on request.
+The notebook reuses the active Databricks Spark session and calls the same
+modules used by a conventional Spark deployment.
 
----
+## Run with Spark or HDFS
 
-## 🚀 How to Run
-
-### Prerequisites
-- Docker Desktop
-- Hadoop 3.x cluster (Docker container)
-- Apache Spark 3.x
-- Python 3.8+
-- PySpark
-
-### Steps
+Install the Python dependency and provide paths through environment variables:
 
 ```bash
-# 1. Start Hadoop cluster (Docker)
-docker-compose up -d
-
-# 2. Upload raw CSV data to HDFS
-hdfs dfs -put iowa_liquor_sales.csv /data/
-
-# 3. Run ETL and convert to Parquet
-python final_parquet_convert.py
-
-# 4. Run Spark SQL analytics
-python spark_sql.py
-
-# 5. Run K-Means clustering
-python kmeans_final.py
-
-# 6. Evaluate model
-python evaluate_model.py
+python -m pip install -r requirements.txt
+export IOWA_INPUT_PATH="hdfs:///data/iowa/*.csv"
+export IOWA_OUTPUT_ROOT="hdfs:///projects/iowa/output"
+spark-submit run_all.py
 ```
 
----
+Optional controls are `IOWA_MIN_TRANSACTIONS` (default `12`), `IOWA_MIN_K`
+(default `2`), and `IOWA_MAX_K` (default `8`).
 
-## 📁 Dataset
+## Modeling approach
 
-**Iowa Liquor Sales** — Public dataset from the Iowa Department of Commerce  
-Source: [Iowa Data Portal](https://data.iowa.gov/Sales-Distribution/Iowa-Liquor-Sales/m3tr-qhgy/data_preview)
+Each eligible retailer is represented by seven standardized features:
 
----
+- recency in days
+- transaction frequency per active month
+- total wholesale revenue
+- average order value
+- bottles purchased
+- distinct categories purchased
+- distinct vendors purchased
 
-## 👤 Author
+K-Means candidates from 2 through 8 clusters are evaluated with silhouette
+score and within-cluster sum of squares. The selected candidate must also keep
+its smallest cluster at or above 2% of eligible retailers, with a hard minimum
+of 30 stores. A fixed random seed makes training reproducible.
 
-**Amartya Mishra**  
-MS Computer Science — Purdue University Northwest  
-[LinkedIn](https://www.linkedin.com/in/amartya-mishra-b7a447230/) | [GitHub](https://github.com/Amartya1299)
+## Power BI
+
+The four-page report covers executive KPIs, market trends and geography,
+category/vendor/store performance, and retailer segmentation. The report design
+and metric mapping are documented in [`docs/POWER_BI.md`](docs/POWER_BI.md).
+
+## Data source and interpretation
+
+Source: [Iowa Liquor Sales, Iowa Data Portal](https://data.iowa.gov/Sales-Distribution/Iowa-Liquor-Sales/m3tr-qhgy)
+
+This dataset records wholesale purchases by Iowa Class E liquor licensees. It
+does not contain consumer identities, item-level retail purchases, margin, or
+profit. Accordingly, this project describes retailer purchasing behavior and
+wholesale revenue—not consumer personas or profitability.
+
+## Author
+
+**Amartya Mishra**
+
+M.S. Computer Science, Purdue University Northwest
+
+[LinkedIn](https://www.linkedin.com/in/amartya-mishra/) · [GitHub](https://github.com/Amartya1299)
